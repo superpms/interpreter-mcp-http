@@ -402,7 +402,7 @@ class Sandbox
         if (!is_array($metadata['authorization_servers'] ?? null) || $metadata['authorization_servers'] === []) {
             throw new LogicException('OAuth metadata 需要 authorization_servers');
         }
-        $metadata['resource'] = $this->resource;
+        $metadata['resource'] ??= $this->resource;
         return $metadata;
     }
 
