@@ -33,9 +33,13 @@ class McpRoute
      */
     public static function path(array $params, array $config): string
     {
-        $pattern = $config['pattern'] ?? '{terminal}/{endpoint_id}';
+        $pattern = $config['pattern'] ?? '{terminal}';
         if (!is_string($pattern)) {
             throw new InvalidArgumentException('mcp.route.pattern 必须是相对路径模板');
+        }
+        $optional = $config['optional_segment'] ?? null;
+        if ($optional !== null && isset($params[$optional])) {
+            $pattern .= '/{' . $optional . '}';
         }
         $suffix = preg_replace_callback('/\\{([A-Za-z_][A-Za-z0-9_]*)\\}/', static function (array $match) use ($params): string {
             $value = $params[$match[1]] ?? null;
@@ -62,13 +66,20 @@ class McpRoute
         if (HttpEntrypointHook::relativePath($path, $prefix) === null) {
             return null;
         }
-        $pattern = $config['pattern'] ?? '{terminal}/{endpoint_id}';
+        $pattern = $config['pattern'] ?? '{terminal}';
         if (!is_string($pattern) || trim($pattern, '/') !== $pattern || str_contains($pattern, '//')) {
             throw new InvalidArgumentException('mcp.route.pattern 必须是相对路径模板');
         }
         $segments = $pattern === '' ? [] : explode('/', $pattern);
         $suffix = substr($path, strlen($prefix));
+        if (str_ends_with($suffix, '/') && !str_ends_with($suffix, '//')) {
+            $suffix = substr($suffix, 0, -1);
+        }
         $actual = $suffix === '' ? [] : explode('/', substr($suffix, 1));
+        $optional = $config['optional_segment'] ?? null;
+        if ($optional !== null && count($actual) === count($segments) + 1) {
+            $segments[] = '{' . $optional . '}';
+        }
         $names = [];
         $rules = [];
         foreach ($segments as $segment) {
@@ -109,7 +120,7 @@ class McpRoute
                 }
                 $params[$name] = $value;
             }
-            $canonical[] = rawurlencode($value);
+            $canonical[] = str_replace('%3A', ':', rawurlencode($value));
         }
         return [
             'params' => $params,

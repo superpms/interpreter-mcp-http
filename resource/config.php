@@ -8,10 +8,11 @@ return [
     'route' => [
         // 固定挂载路径，支持 gateway/mcp 等多级路径。
         'prefix' => 'mcp',
-        'pattern' => '{terminal}/{endpoint_id}',
+        'pattern' => '{terminal}',
+        'optional_segment' => 'module',
         'constraints' => [
             'terminal' => '[A-Za-z0-9:_-]+',
-            'endpoint_id' => '[0-9]{1,20}',
+            'module' => '[A-Za-z][A-Za-z0-9_-]*',
         ],
     ],
     'server_info' => ['name' => 'superpms-mcp', 'version' => '1.0.0'],
