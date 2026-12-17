@@ -75,7 +75,7 @@ throw new \pms\exception\McpAuthenticationException('Authentication required', h
 
 权限不足传入 httpStatus: 403, error: 'insufficient_scope'。API Key 可以通过异常 headers 定义挑战头。OAuth 401/403 根据宿主元数据生成 WWW-Authenticate: Bearer resource_metadata="..."；resource 由框架按实际端点生成。成功认证写入 authenticated_context 和 mcp_authentication attach。
 
-未登记认证机制时返回内部配置错误。公开服务需要宿主显式实现返回 noauth 的认证器。`instructions` 支持字符串和返回字符串的 callable，在请求处理阶段读取宿主当前说明。
+未登记认证机制时返回内部配置错误。公开服务需要宿主显式实现返回 noauth 的认证器。`server_info`、`instructions`、`auth.mechanisms` 均可写为 callable，框架在请求处理阶段传入当前 `HttpRequestInject`，宿主可通过 `getAttach('mcp_route_params')` 按端点返回各自的内容。工具处理器抛出 `McpAuthenticationException` 时，框架按认证错误返回 401 及 OAuth 挑战头。
 
 `McpRoute::path($params, $routeConfig)` 根据当前挂载前缀和模板生成端点路径，并使用同一约束检查参数，宿主 OAuth resource 生成复用此方法。
 

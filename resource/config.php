@@ -15,6 +15,7 @@ return [
             'module' => '[A-Za-z][A-Za-z0-9_-]*',
         ],
     ],
+    // server_info、instructions、auth.mechanisms 均可写为 callable(HttpRequestInject): mixed，按当前请求返回。
     'server_info' => ['name' => 'superpms-mcp', 'version' => '1.0.0'],
     'instructions' => '',
     'auth' => [

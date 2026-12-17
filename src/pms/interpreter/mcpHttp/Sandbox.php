@@ -171,7 +171,7 @@ class Sandbox
         }
         $this->response->header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
         $headers = ['Content-Type', 'MCP-Protocol-Version', 'Mcp-Method', 'Mcp-Name'];
-        foreach ((array)config('mcp.auth.mechanisms', []) as $mechanism) {
+        foreach ((array)$this->hostValue('mcp.auth.mechanisms', []) as $mechanism) {
             if (is_array($mechanism) && is_string($mechanism['header'] ?? null)) {
                 $headers[] = $mechanism['header'];
             }
@@ -188,7 +188,7 @@ class Sandbox
      */
     protected function authenticationMechanisms(): array
     {
-        $mechanisms = config('mcp.auth.mechanisms', []);
+        $mechanisms = $this->hostValue('mcp.auth.mechanisms', []);
         if (!is_array($mechanisms) || $mechanisms === []) {
             throw new LogicException('mcp.auth.mechanisms 需要登记认证器');
         }
@@ -252,15 +252,19 @@ class Sandbox
         return $authentication;
     }
 
+    /** 读取宿主配置，callable 按当前请求返回，路径参数通过 mcp_route_params 读取。 */
+    protected function hostValue(string $key, mixed $default): mixed
+    {
+        $value = config($key, $default);
+        return is_callable($value) ? $value($this->request) : $value;
+    }
+
     /**
      * 读取宿主静态说明及运行时说明。
      */
     protected function instructions(): string
     {
-        $instructions = config('mcp.instructions', '');
-        if (is_callable($instructions)) {
-            $instructions = $instructions();
-        }
+        $instructions = $this->hostValue('mcp.instructions', '');
         if (!is_string($instructions)) {
             throw new LogicException('mcp.instructions 需要字符串及返回字符串的 callable');
         }
@@ -303,7 +307,7 @@ class Sandbox
 
     protected function serverInfo(): array
     {
-        $info = config('mcp.server_info', ['name' => 'superpms-mcp', 'version' => '1.0.0']);
+        $info = $this->hostValue('mcp.server_info', ['name' => 'superpms-mcp', 'version' => '1.0.0']);
         if (!is_array($info) || !is_string($info['name'] ?? null) || !is_string($info['version'] ?? null)) {
             throw new LogicException('mcp.server_info 需要 name 与 version');
         }
@@ -379,7 +383,7 @@ class Sandbox
         $provider = $this->tools();
         try {
             return $provider::callTool($this->request, $route, $params['name'], $params['arguments'] ?? []);
-        } catch (McpProtocolException $e) {
+        } catch (McpProtocolException | McpAuthenticationException $e) {
             throw $e;
         } catch (Throwable $e) {
             error_log('[mcp-http tool] ' . $e);
