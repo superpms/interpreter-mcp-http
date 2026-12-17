@@ -4,7 +4,6 @@
 return [
     // 公网域名；null 使用当前请求域名。反向代理部署建议显式填写。
     'public_origin' => null,
-    'allowed_origins' => [],
     'route' => [
         // 固定挂载路径，支持 gateway/mcp 等多级路径。
         'prefix' => 'mcp',

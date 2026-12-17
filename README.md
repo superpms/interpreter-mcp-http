@@ -19,7 +19,6 @@
 ```php
 return [
     'public_origin' => 'https://example.com',
-    'allowed_origins' => ['https://console.example.com'],
     'route' => [
         'prefix' => 'mcp',
         'pattern' => '{terminal}/{endpoint_id}',
@@ -102,6 +101,6 @@ forward 复用 HTTP Sandbox 的中间件、校验、prepare/teardown。业务路
 - 2026-07-28：server/discover、tools/list、tools/call；校验版本元数据、clientCapabilities、MCP-Protocol-Version、Mcp-Method、Mcp-Name。
 - 2025-11-25：initialize、ping、tools/list、tools/call、通知确认；initialize 协商响应为此版本。
 - 同步 JSON Streamable HTTP，每次 POST 一条 JSON-RPC；响应 application/json。支持 tools 能力；GET/DELETE 返回 405，元数据 GET 独立处理。
-- OPTIONS 返回 204，Origin 必须命中 allowed_origins，响应禁用缓存。
+- OPTIONS 返回 204，对所有来源开放跨域访问，响应禁用缓存。
 - 自动注册 mcp-http 挂载处理器，配置加载后解析 MCP 和公开资源元数据入口。HTTP 内置业务挂载处理器读取 http.app.route.prefix；按最长完整路径段分派，重复挂载路径报告配置错误。静态资源沿用 HTTP 处理。
 - 普通 HTTP 和 Swoole HTTP 都调用 pms\interpreter\http\Interpreter::dispatch()；内部 forward() 直接执行业务 Sandbox。MCP_PROTOCOL_CONTEXT 和 mcp_protocol attach 提供协议上下文。

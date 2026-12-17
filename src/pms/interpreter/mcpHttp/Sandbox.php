@@ -55,7 +55,7 @@ class Sandbox
             $this->resource = $origin . $match['resource_path'];
             $this->metadataUri = $origin . '/.well-known/oauth-protected-resource' . $match['resource_path'];
             $this->request->setAttach('mcp_resource_uri', $this->resource);
-            $this->origin();
+            $this->cors();
             if ($this->request->isOptions()) {
                 $this->response->status(204);
                 $this->response->end();
@@ -156,19 +156,11 @@ class Sandbox
         }
     }
 
-    protected function origin(): void
+    /** MCP 对所有来源开放，访问权限由凭据决定。 */
+    protected function cors(): void
     {
-        // 覆盖业务 HTTP 的 CORS，MCP 只返回明确允许的 Origin。
-        $this->response->header('Access-Control-Allow-Origin', []);
+        $this->response->header('Access-Control-Allow-Origin', '*');
         $this->response->header('Access-Control-Allow-Credentials', []);
-        $origin = (string)$this->request->header('origin', '');
-        if ($origin !== '') {
-            if (!in_array($origin, config('mcp.allowed_origins', []), true)) {
-                throw new McpProtocolException('Origin forbidden', -32600, 403);
-            }
-            $this->response->header('Access-Control-Allow-Origin', $origin);
-            $this->response->header('Vary', 'Origin');
-        }
         $this->response->header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
         $headers = ['Content-Type', 'MCP-Protocol-Version', 'Mcp-Method', 'Mcp-Name'];
         foreach ((array)$this->hostValue('mcp.auth.mechanisms', []) as $mechanism) {
